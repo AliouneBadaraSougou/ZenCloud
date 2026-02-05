@@ -1,0 +1,117 @@
+<div class="importer-container">
+  <div class="importer-header">
+    <button class="btn-retour" (click)="retournerTableauBord()">
+      ← Retour au tableau de bord
+    </button>
+    <h1>Importer des fichiers</h1>
+  </div>
+
+  <div class="importer-content">
+    <!-- Zone de drag & drop -->
+    <div class="upload-zone" 
+         [class.drag-over]="dragOver"
+         (dragover)="onDragOver($event)"
+         (dragleave)="onDragLeave($event)"
+         (drop)="onDrop($event)">
+      
+      <div class="upload-content">
+        <div class="upload-icon">📤</div>
+        <h2>Glissez vos fichiers ici</h2>
+        <p>ou</p>
+        <label for="file-input" class="btn-selectionner">
+          Sélectionner des fichiers
+        </label>
+        <input 
+          type="file" 
+          id="file-input" 
+          multiple 
+          (change)="onFileSelected($event)"
+          style="display: none;"
+        />
+        <p class="upload-info">
+          Formats supportés : Images, Documents, Vidéos, Audio<br>
+          Taille maximale : 100 MB par fichier
+        </p>
+      </div>
+    </div>
+
+    <!-- Liste des fichiers sélectionnés -->
+    <div class="fichiers-liste" *ngIf="fichiersSelectionnes.length > 0">
+      <div class="liste-header">
+        <h3>Fichiers sélectionnés ({{ fichiersSelectionnes.length }})</h3>
+        <div class="liste-actions">
+          <span class="taille-totale">
+            Taille totale : {{ formaterTaille(calculerTailleTotale()) }}
+          </span>
+          <button class="btn-vider" (click)="viderListe()">
+            Vider la liste
+          </button>
+        </div>
+      </div>
+
+      <div class="fichiers-items">
+        <div class="fichier-item" *ngFor="let fichier of fichiersSelectionnes; let i = index">
+          <div class="fichier-info">
+            <div class="fichier-icon">
+              <span *ngIf="fichier.type.startsWith('image/')">🖼️</span>
+              <span *ngIf="fichier.type.startsWith('video/')">🎥</span>
+              <span *ngIf="fichier.type.startsWith('audio/')">🎵</span>
+              <span *ngIf="fichier.type.includes('pdf')">📄</span>
+              <span *ngIf="fichier.type.includes('word') || fichier.type.includes('document')">📝</span>
+              <span *ngIf="fichier.type.includes('excel') || fichier.type.includes('spreadsheet')">📊</span>
+              <span *ngIf="!fichier.type.startsWith('image/') && !fichier.type.startsWith('video/') && !fichier.type.startsWith('audio/') && !fichier.type.includes('pdf') && !fichier.type.includes('word') && !fichier.type.includes('excel')">📄</span>
+            </div>
+            <div class="fichier-details">
+              <h4>{{ fichier.name }}</h4>
+              <p>{{ formaterTaille(fichier.size) }} • {{ fichier.type || 'Type inconnu' }}</p>
+            </div>
+          </div>
+          <button class="btn-supprimer" (click)="supprimerFichier(i)">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre de progression -->
+      <div class="progression-container" *ngIf="chargement">
+        <div class="progression-header">
+          <span>Importation en cours...</span>
+          <span>{{ progression | number:'1.0-1' }}%</span>
+        </div>
+        <div class="progression-bar">
+          <div class="progression-fill" [style.width.%]="progression"></div>
+        </div>
+      </div>
+
+      <!-- Bouton d'importation -->
+      <div class="import-actions" *ngIf="!chargement">
+        <button 
+          class="btn-importer"
+          (click)="importerFichiers()"
+          [disabled]="fichiersSelectionnes.length === 0"
+        >
+          Importer {{ fichiersSelectionnes.length }} fichier(s)
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="message-success" *ngIf="messageSucces">
+      {{ messageSucces }}
+    </div>
+    <div class="message-error" *ngIf="messageErreur">
+      {{ messageErreur }}
+    </div>
+  </div>
+
+  <!-- Conseils -->
+  <div class="conseils">
+    <h3>💡 Conseils pour l'importation</h3>
+    <ul>
+      <li>Vous pouvez glisser-déposer plusieurs fichiers à la fois</li>
+      <li>Les fichiers sont automatiquement organisés par type</li>
+      <li>Vous pouvez annuler l'importation à tout moment</li>
+      <li>Les fichiers trop volumineux seront automatiquement compressés</li>
+    </ul>
+  </div>
+</div> 

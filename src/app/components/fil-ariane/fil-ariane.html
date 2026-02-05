@@ -1,0 +1,32 @@
+<nav class="fil-ariane" *ngIf="elements.length > 0">
+  <div class="fil-ariane-container">
+    <div class="fil-ariane-elements">
+      <div 
+        class="fil-ariane-element"
+        *ngFor="let element of elements; let i = index"
+        [class.actif]="estDernierElement(i)"
+      >
+        <button 
+          class="element-bouton"
+          (click)="onNavigation(element)"
+          [disabled]="estDernierElement(i)"
+          [title]="element.chemin"
+        >
+          <span class="element-icone">{{ obtenirIconeElement(element) }}</span>
+          <span class="element-nom">{{ element.nom }}</span>
+        </button>
+        
+        <span 
+          class="separateur" 
+          *ngIf="!estDernierElement(i)"
+        >
+          /
+        </span>
+      </div>
+    </div>
+    
+    <div class="chemin-complet" title="Chemin complet">
+      {{ cheminActuel }}
+    </div>
+  </div>
+</nav>

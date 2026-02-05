@@ -1,0 +1,300 @@
+<div class="modal-overlay" *ngIf="visible" (click)="fermerModal()">
+  <div class="modal-partage" (click)="$event.stopPropagation()">
+    <!-- En-tête -->
+    <div class="modal-header">
+      <div class="header-info">
+        <h2>Partager "{{ fichier.nom }}"</h2>
+        <p class="fichier-type">{{ fichier.type }} • {{ fichier.taille ? (fichier.taille | number) + ' octets' : '' }}</p>
+      </div>
+      <button class="btn-fermer" (click)="fermerModal()" title="Fermer">
+        ✕
+      </button>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages" *ngIf="messageSucces || messageErreur">
+      <div class="message success" *ngIf="messageSucces">
+        ✓ {{ messageSucces }}
+      </div>
+      <div class="message error" *ngIf="messageErreur">
+        ⚠ {{ messageErreur }}
+      </div>
+    </div>
+
+    <!-- Onglets -->
+    <div class="onglets">
+      <button 
+        class="onglet" 
+        [class.actif]="ongletActif === 'lien'"
+        (click)="changerOnglet('lien')"
+      >
+        🔗 Partage par lien
+      </button>
+      <button 
+        class="onglet" 
+        [class.actif]="ongletActif === 'utilisateurs'"
+        (click)="changerOnglet('utilisateurs')"
+      >
+        👥 Partage avec utilisateurs
+      </button>
+      <button 
+        class="onglet" 
+        [class.actif]="ongletActif === 'gestion'"
+        (click)="changerOnglet('gestion')"
+      >
+        ⚙️ Gérer les partages
+      </button>
+    </div>
+
+    <!-- Contenu des onglets -->
+    <div class="modal-body">
+      
+      <!-- Onglet Partage par lien -->
+      <div class="onglet-contenu" *ngIf="ongletActif === 'lien'">
+        <div class="section">
+          <h3>Créer un lien de partage</h3>
+          <p class="description">Générez un lien que vous pouvez partager avec n'importe qui.</p>
+
+          <div class="form-group">
+            <label>Permissions</label>
+            <select [(ngModel)]="optionsLien.permissions" class="form-control">
+              <option value="lecture">👁️ Lecture seule</option>
+              <option value="ecriture">✏️ Lecture et écriture</option>
+              <option value="admin">👑 Administration</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="utiliserExpiration">
+              <span class="checkmark"></span>
+              Définir une date d'expiration
+            </label>
+            <input 
+              *ngIf="utiliserExpiration"
+              type="datetime-local" 
+              [(ngModel)]="dateExpiration"
+              class="form-control"
+              [min]="obtenirDateMinimale()"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="utiliserMotDePasse">
+              <span class="checkmark"></span>
+              Protéger par mot de passe
+            </label>
+            <input 
+              *ngIf="utiliserMotDePasse"
+              type="password" 
+              [(ngModel)]="motDePasse"
+              placeholder="Mot de passe"
+              class="form-control"
+            >
+          </div>
+
+          <button 
+            class="btn-primary" 
+            (click)="creerPartageParLien()"
+            [disabled]="chargement"
+          >
+            <span *ngIf="chargement" class="spinner"></span>
+            {{ chargement ? 'Création...' : 'Créer le lien' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Onglet Partage avec utilisateurs -->
+      <div class="onglet-contenu" *ngIf="ongletActif === 'utilisateurs'">
+        <div class="section">
+          <h3>Partager avec des utilisateurs</h3>
+          <p class="description">Invitez des utilisateurs spécifiques à accéder à ce fichier.</p>
+
+          <div class="form-group">
+            <label>Ajouter des destinataires</label>
+            <div class="email-input">
+              <input 
+                type="email" 
+                [(ngModel)]="nouvelEmail"
+                placeholder="adresse@email.com"
+                class="form-control"
+                (keyup.enter)="ajouterDestinataire()"
+              >
+              <button class="btn-ajouter" (click)="ajouterDestinataire()">
+                Ajouter
+              </button>
+            </div>
+          </div>
+
+          <div class="destinataires" *ngIf="optionsUtilisateurs.destinataires && optionsUtilisateurs.destinataires.length > 0">
+            <div class="destinataire" *ngFor="let email of optionsUtilisateurs.destinataires">
+              <span class="email">{{ email }}</span>
+              <button class="btn-supprimer" (click)="supprimerDestinataire(email)">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Permissions</label>
+            <select [(ngModel)]="optionsUtilisateurs.permissions" class="form-control">
+              <option value="lecture">👁️ Lecture seule</option>
+              <option value="ecriture">✏️ Lecture et écriture</option>
+              <option value="admin">👑 Administration</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="utiliserExpiration">
+              <span class="checkmark"></span>
+              Définir une date d'expiration
+            </label>
+            <input 
+              *ngIf="utiliserExpiration"
+              type="datetime-local" 
+              [(ngModel)]="dateExpiration"
+              class="form-control"
+              [min]="obtenirDateMinimale()"
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Message personnel (optionnel)</label>
+            <textarea 
+              [(ngModel)]="optionsUtilisateurs.message"
+              placeholder="Ajoutez un message pour les destinataires..."
+              class="form-control"
+              rows="3"
+            ></textarea>
+          </div>
+
+          <button 
+            class="btn-primary" 
+            (click)="partagerAvecUtilisateurs()"
+            [disabled]="chargement || !optionsUtilisateurs.destinataires || optionsUtilisateurs.destinataires.length === 0"
+          >
+            <span *ngIf="chargement" class="spinner"></span>
+            {{ chargement ? 'Partage...' : 'Partager avec ' + (optionsUtilisateurs.destinataires?.length || 0) + ' utilisateur(s)' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Onglet Gestion des partages -->
+      <div class="onglet-contenu" *ngIf="ongletActif === 'gestion'">
+        
+        <!-- Partages par lien -->
+        <div class="section" *ngIf="partageLiens.length > 0">
+          <h3>Liens de partage ({{ partageLiens.length }})</h3>
+          
+          <div class="partage-item" *ngFor="let partage of partageLiens">
+            <div class="partage-info">
+              <div class="partage-header">
+                <span class="partage-type">🔗 Lien de partage</span>
+                <span class="partage-statut" [class]="partage.actif ? 'actif' : 'inactif'">
+                  {{ partage.actif ? 'Actif' : 'Révoqué' }}
+                </span>
+              </div>
+              
+              <div class="partage-details">
+                <div class="detail">
+                  <span class="label">Permissions:</span>
+                  <span class="value">
+                    {{ obtenirIconePermission(partage.permissions) }} 
+                    {{ obtenirLibellePermission(partage.permissions) }}
+                  </span>
+                </div>
+                <div class="detail">
+                  <span class="label">Créé le:</span>
+                  <span class="value">{{ partage.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <div class="detail" *ngIf="partage.dateExpiration">
+                  <span class="label">Expiration:</span>
+                  <span class="value">{{ formaterDateExpiration(partage.dateExpiration) }}</span>
+                </div>
+                <div class="detail">
+                  <span class="label">Accès:</span>
+                  <span class="value">{{ partage.nombreAcces }} fois</span>
+                </div>
+              </div>
+
+              <div class="partage-lien">
+                <input type="text" [value]="partage.lien" readonly class="lien-input">
+                <button class="btn-copier" (click)="copierLien(partage.lien)" title="Copier le lien">
+                  📋
+                </button>
+              </div>
+            </div>
+
+            <div class="partage-actions" *ngIf="partage.actif">
+              <select 
+                [value]="partage.permissions"
+                (change)="onChangePermissions($event, partage.id)"
+                class="select-permissions"
+              >
+                <option value="lecture">👁️ Lecture</option>
+                <option value="ecriture">✏️ Écriture</option>
+                <option value="admin">👑 Admin</option>
+              </select>
+              <button class="btn-danger" (click)="revoquerPartage(partage.id)">
+                Révoquer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Partages avec utilisateurs -->
+        <div class="section" *ngIf="partageUtilisateurs.length > 0">
+          <h3>Partages avec utilisateurs ({{ partageUtilisateurs.length }})</h3>
+          
+          <div class="partage-item" *ngFor="let partage of partageUtilisateurs">
+            <div class="partage-info">
+              <div class="partage-header">
+                <span class="partage-type">👤 {{ partage.nomUtilisateur }}</span>
+                <span class="partage-statut" [class]="obtenirStatutCouleur(partage.statut)">
+                  {{ partage.statut === 'en_attente' ? 'En attente' : 
+                     partage.statut === 'accepte' ? 'Accepté' : 'Refusé' }}
+                </span>
+              </div>
+              
+              <div class="partage-details">
+                <div class="detail">
+                  <span class="label">Email:</span>
+                  <span class="value">{{ partage.emailUtilisateur }}</span>
+                </div>
+                <div class="detail">
+                  <span class="label">Permissions:</span>
+                  <span class="value">
+                    {{ obtenirIconePermission(partage.permissions) }} 
+                    {{ obtenirLibellePermission(partage.permissions) }}
+                  </span>
+                </div>
+                <div class="detail">
+                  <span class="label">Partagé le:</span>
+                  <span class="value">{{ partage.datePartage | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <div class="detail" *ngIf="partage.dateExpiration">
+                  <span class="label">Expiration:</span>
+                  <span class="value">{{ formaterDateExpiration(partage.dateExpiration) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aucun partage -->
+        <div class="section" *ngIf="partageLiens.length === 0 && partageUtilisateurs.length === 0">
+          <div class="aucun-partage">
+            <div class="aucun-partage-icon">📤</div>
+            <h3>Aucun partage</h3>
+            <p>Ce fichier n'a pas encore été partagé.</p>
+            <button class="btn-primary" (click)="changerOnglet('lien')">
+              Créer un partage
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

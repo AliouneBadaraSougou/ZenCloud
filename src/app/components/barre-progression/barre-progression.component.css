@@ -1,0 +1,187 @@
+.barre-progression-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.barre-progression-wrapper {
+  flex: 1;
+  position: relative;
+}
+
+.barre-progression-fond {
+  background: #e9ecef;
+  border-radius: 50px;
+  overflow: hidden;
+  position: relative;
+}
+
+.barre-progression-remplissage {
+  height: 100%;
+  border-radius: 50px;
+  transition: width 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.barre-progression-remplissage.anime::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background-image: linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.2) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.2) 50%,
+    rgba(255, 255, 255, 0.2) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 1rem 1rem;
+  animation: move 1s linear infinite;
+}
+
+@keyframes move {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 1rem 0;
+  }
+}
+
+.barre-progression-texte {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #333;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+.barre-progression-indicateur {
+  color: #28a745;
+  font-size: 1.2rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+/* Tailles */
+.barre-small .barre-progression-fond {
+  height: 8px;
+}
+
+.barre-small .barre-progression-texte {
+  font-size: 0.625rem;
+}
+
+.barre-small .barre-progression-indicateur {
+  font-size: 1rem;
+}
+
+.barre-medium .barre-progression-fond {
+  height: 12px;
+}
+
+.barre-medium .barre-progression-texte {
+  font-size: 0.75rem;
+}
+
+.barre-medium .barre-progression-indicateur {
+  font-size: 1.2rem;
+}
+
+.barre-large .barre-progression-fond {
+  height: 20px;
+}
+
+.barre-large .barre-progression-texte {
+  font-size: 0.875rem;
+}
+
+.barre-large .barre-progression-indicateur {
+  font-size: 1.5rem;
+}
+
+/* Couleurs */
+.barre-primary {
+  background: linear-gradient(90deg, #007bff, #0056b3);
+}
+
+.barre-success {
+  background: linear-gradient(90deg, #28a745, #1e7e34);
+}
+
+.barre-warning {
+  background: linear-gradient(90deg, #ffc107, #e0a800);
+}
+
+.barre-danger {
+  background: linear-gradient(90deg, #dc3545, #c82333);
+}
+
+.barre-info {
+  background: linear-gradient(90deg, #17a2b8, #138496);
+}
+
+/* États spéciaux */
+.barre-progression-remplissage[style*="width: 100%"] {
+  animation: pulse 0.5s ease-in-out;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.1);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .barre-progression-container {
+    gap: 0.25rem;
+  }
+  
+  .barre-large .barre-progression-fond {
+    height: 16px;
+  }
+  
+  .barre-large .barre-progression-texte {
+    font-size: 0.75rem;
+  }
+  
+  .barre-large .barre-progression-indicateur {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .barre-medium .barre-progression-fond {
+    height: 10px;
+  }
+  
+  .barre-medium .barre-progression-texte {
+    font-size: 0.625rem;
+  }
+  
+  .barre-large .barre-progression-fond {
+    height: 14px;
+  }
+  
+  .barre-large .barre-progression-texte {
+    font-size: 0.625rem;
+  }
+}

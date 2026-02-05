@@ -1,0 +1,321 @@
+<div class="profil-container">
+  <div class="profil-header">
+    <button class="btn-retour" (click)="retournerTableauBord()">
+      ← Retour au tableau de bord
+    </button>
+    <h1>Profil utilisateur</h1>
+    <button 
+      *ngIf="utilisateur?.role === 'admin'" 
+      class="btn-admin-profile" 
+      (click)="allerVersAdmin()"
+      title="Accès administration"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      <span>Administration</span>
+    </button>
+  </div>
+
+  <div class="profil-content">
+    <!-- Informations de l'utilisateur -->
+    <div class="user-info-card">
+      <div class="user-avatar" (click)="changerPhotoProfil()">
+        <img *ngIf="utilisateur?.photoProfil" [src]="utilisateur?.photoProfil" alt="Photo de profil" class="avatar-image">
+        <span *ngIf="!utilisateur?.photoProfil" class="avatar-text">{{ utilisateur?.nomUtilisateur?.charAt(0)?.toUpperCase() }}</span>
+        <div class="avatar-overlay">
+          <span>📷</span>
+        </div>
+      </div>
+      <div id="photo">Changez votre photo de profil</div>
+      <div class="user-details">
+        <h2>{{ utilisateur?.nomUtilisateur }}</h2>
+        <p>{{ utilisateur?.email }}</p>
+        <div class="storage-info">
+          <div class="storage-text">
+            <span>Espace utilisé : {{ formaterTaille(utilisateur?.espaceUtilise || 0) }} / {{ formaterTaille(utilisateur?.espaceLimite || 0) }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="calculerPourcentageEspace()"></div>
+          </div>
+          <span class="storage-percentage">{{ calculerPourcentageEspace() | number:'1.0-1' }}% utilisé</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Input caché pour l'upload de photo -->
+    <input #fileInput type="file" accept="image/*" (change)="onPhotoSelected($event)" style="display: none;">
+
+    <!-- Onglets -->
+    <div class="tabs-container">
+      <div class="tabs-header">
+        <button 
+          class="tab-btn" 
+          [class.active]="ongletActif === 'profil'"
+          (click)="changerOnglet('profil')"
+        >
+          Informations personnelles
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="ongletActif === 'securite'"
+          (click)="changerOnglet('securite')"
+        >
+          Sécurité
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="ongletActif === 'notifications'"
+          (click)="changerOnglet('notifications')"
+        >
+          Notifications
+        </button>
+      </div>
+
+      <!-- Contenu des onglets -->
+      <div class="tab-content">
+        <!-- Onglet Informations personnelles -->
+        <div *ngIf="ongletActif === 'profil'" class="tab-pane">
+          <form [formGroup]="formulaireProfil" (ngSubmit)="mettreAJourProfil()" class="form-profil">
+            <div class="form-group">
+              <label for="nomUtilisateur">Nom d'utilisateur</label>
+              <input 
+                type="text" 
+                id="nomUtilisateur"
+                formControlName="nomUtilisateur"
+                placeholder="Votre nom d'utilisateur"
+                [class.error]="formulaireProfil.get('nomUtilisateur')?.invalid && formulaireProfil.get('nomUtilisateur')?.touched"
+              />
+              <div class="error-message" *ngIf="formulaireProfil.get('nomUtilisateur')?.invalid && formulaireProfil.get('nomUtilisateur')?.touched">
+                <span *ngIf="formulaireProfil.get('nomUtilisateur')?.errors?.['required']">Le nom d'utilisateur est requis</span>
+                <span *ngIf="formulaireProfil.get('nomUtilisateur')?.errors?.['minlength']">Le nom d'utilisateur doit contenir au moins 3 caractères</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input 
+                type="email" 
+                id="email"
+                formControlName="email"
+                placeholder="Votre email"
+                [class.error]="formulaireProfil.get('email')?.invalid && formulaireProfil.get('email')?.touched"
+              />
+              <div class="error-message" *ngIf="formulaireProfil.get('email')?.invalid && formulaireProfil.get('email')?.touched">
+                <span *ngIf="formulaireProfil.get('email')?.errors?.['required']">L'email est requis</span>
+                <span *ngIf="formulaireProfil.get('email')?.errors?.['email']">Veuillez entrer un email valide</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="telephone">Numéro de téléphone</label>
+              <input 
+                type="tel" 
+                id="telephone"
+                formControlName="telephone"
+                placeholder="Votre numéro de téléphone (pour l'authentification à double facteur)"
+                [class.error]="formulaireProfil.get('telephone')?.invalid && formulaireProfil.get('telephone')?.touched"
+              />
+              <div class="error-message" *ngIf="formulaireProfil.get('telephone')?.invalid && formulaireProfil.get('telephone')?.touched">
+                <span *ngIf="formulaireProfil.get('telephone')?.errors?.['pattern']">Veuillez entrer un numéro de téléphone valide</span>
+              </div>
+              <small class="form-help">Ce numéro sera utilisé pour l'authentification à double facteur</small>
+            </div>
+
+            <div class="form-actions">
+              <button 
+                type="submit" 
+                class="btn-sauvegarder"
+                [disabled]="formulaireProfil.invalid || chargement"
+              >
+                <span *ngIf="!chargement">Sauvegarder les modifications</span>
+                <span *ngIf="chargement">Sauvegarde en cours...</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Onglet Sécurité -->
+        <div *ngIf="ongletActif === 'securite'" class="tab-pane">
+          <form [formGroup]="formulaireMotDePasse" (ngSubmit)="changerMotDePasse()" class="form-securite">
+            <div class="form-group">
+              <label for="motDePasseActuel">Mot de passe actuel</label>
+              <input 
+                type="password" 
+                id="motDePasseActuel"
+                formControlName="motDePasseActuel"
+                placeholder="Votre mot de passe actuel"
+                autocomplete="current-password"
+                [class.error]="formulaireMotDePasse.get('motDePasseActuel')?.invalid && formulaireMotDePasse.get('motDePasseActuel')?.touched"
+              />
+              <div class="error-message" *ngIf="formulaireMotDePasse.get('motDePasseActuel')?.invalid && formulaireMotDePasse.get('motDePasseActuel')?.touched">
+                <span *ngIf="formulaireMotDePasse.get('motDePasseActuel')?.errors?.['required']">Le mot de passe actuel est requis</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="nouveauMotDePasse">Nouveau mot de passe</label>
+              <input 
+                type="password" 
+                id="nouveauMotDePasse"
+                formControlName="nouveauMotDePasse"
+                placeholder="Votre nouveau mot de passe"
+                autocomplete="new-password"
+                [class.error]="formulaireMotDePasse.get('nouveauMotDePasse')?.invalid && formulaireMotDePasse.get('nouveauMotDePasse')?.touched"
+              />
+              <div class="error-message" *ngIf="formulaireMotDePasse.get('nouveauMotDePasse')?.invalid && formulaireMotDePasse.get('nouveauMotDePasse')?.touched">
+                <span *ngIf="formulaireMotDePasse.get('nouveauMotDePasse')?.errors?.['required']">Le nouveau mot de passe est requis</span>
+                <span *ngIf="formulaireMotDePasse.get('nouveauMotDePasse')?.errors?.['minlength']">Le mot de passe doit contenir au moins 6 caractères</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="confirmerNouveauMotDePasse">Confirmer le nouveau mot de passe</label>
+              <input 
+                type="password" 
+                id="confirmerNouveauMotDePasse"
+                formControlName="confirmerNouveauMotDePasse"
+                placeholder="Confirmez votre nouveau mot de passe"
+                autocomplete="new-password"
+                [class.error]="formulaireMotDePasse.get('confirmerNouveauMotDePasse')?.invalid && formulaireMotDePasse.get('confirmerNouveauMotDePasse')?.touched"
+              />
+              <div class="error-message" *ngIf="formulaireMotDePasse.get('confirmerNouveauMotDePasse')?.invalid && formulaireMotDePasse.get('confirmerNouveauMotDePasse')?.touched">
+                <span *ngIf="formulaireMotDePasse.get('confirmerNouveauMotDePasse')?.errors?.['required']">La confirmation du mot de passe est requise</span>
+              </div>
+            </div>
+
+            <!-- Erreur globale -->
+            <div class="error-message global-error" *ngIf="formulaireMotDePasse.errors?.['motsDePasseNonIdentiques'] && formulaireMotDePasse.get('confirmerNouveauMotDePasse')?.touched">
+              Les mots de passe ne correspondent pas
+            </div>
+
+            <div class="form-actions">
+              <button 
+                type="submit" 
+                class="btn-changer-mot-de-passe"
+                [disabled]="formulaireMotDePasse.invalid || chargement"
+              >
+                <span *ngIf="!chargement">Changer le mot de passe</span>
+                <span *ngIf="chargement">Modification en cours...</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Onglet Notifications -->
+        <div *ngIf="ongletActif === 'notifications'" class="tab-pane">
+          <form [formGroup]="formulaireNotifications" (ngSubmit)="mettreAJourNotifications()" class="form-notifications">
+            <div class="notifications-section">
+              <h3>Préférences de notification</h3>
+              <p class="section-description">Choisissez comment vous souhaitez être notifié</p>
+
+              <!-- Notifications générales -->
+              <div class="notification-group">
+                <div class="notification-item">
+                  <div class="notification-info">
+                    <h4>Notifications par email</h4>
+                    <p>Recevez des emails pour les activités importantes</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" formControlName="notificationsEmail">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div class="notification-item">
+                  <div class="notification-info">
+                    <h4>Notifications push</h4>
+                    <p>Recevez des notifications dans votre navigateur</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" formControlName="notificationsPush">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div class="notification-item">
+                  <div class="notification-info">
+                    <h4>Synchronisation automatique</h4>
+                    <p>Synchronisez automatiquement vos fichiers</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" formControlName="synchronisationAuto">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Types de notifications -->
+              <div class="notification-group">
+                <h4>Types de notifications</h4>
+                
+                <div class="notification-item">
+                  <div class="notification-info">
+                    <h5>Nouveaux partages</h5>
+                    <p>Quand quelqu'un partage un fichier avec vous</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" formControlName="nouveauxPartages">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div class="notification-item">
+                  <div class="notification-info">
+                    <h5>Modifications de fichiers</h5>
+                    <p>Quand vos fichiers partagés sont modifiés</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" formControlName="modificationsFichiers">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div class="notification-item">
+                  <div class="notification-info">
+                    <h5>Espace de stockage faible</h5>
+                    <p>Quand votre espace de stockage est presque plein</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" formControlName="espaceStockageFaible">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div class="notification-item">
+                  <div class="notification-info">
+                    <h5>Mises à jour de sécurité</h5>
+                    <p>Informations importantes sur la sécurité de votre compte</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" formControlName="misesAJourSecurite">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button 
+                  type="submit" 
+                  class="btn-sauvegarder"
+                  [disabled]="chargement"
+                >
+                  <span *ngIf="!chargement">Sauvegarder les préférences</span>
+                  <span *ngIf="chargement">Sauvegarde en cours...</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages de succès/erreur -->
+    <div class="message-success" *ngIf="messageSucces">
+      {{ messageSucces }}
+    </div>
+    <div class="message-error" *ngIf="messageErreur">
+      {{ messageErreur }}
+    </div>
+  </div>
+</div> 

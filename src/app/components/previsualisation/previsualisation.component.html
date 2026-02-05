@@ -1,0 +1,133 @@
+<div class="modal-overlay" *ngIf="visible" (click)="fermerModal()">
+  <div class="modal-previsualisation" (click)="$event.stopPropagation()">
+    <!-- En-tête -->
+    <div class="modal-header">
+      <div class="header-info">
+        <div class="fichier-icon">{{ obtenirIconeFichier() }}</div>
+        <div class="fichier-details">
+          <h2>{{ fichier.nom }}</h2>
+          <div class="fichier-meta">
+            <span>{{ fichier.typeMime || 'Type inconnu' }}</span>
+            <span *ngIf="fichier.taille">• {{ formaterTaille(fichier.taille) }}</span>
+            <span>• {{ fichier.dateModification | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn-action" (click)="onTelecharger()" title="Télécharger">
+          ⬇️ Télécharger
+        </button>
+        <button class="btn-action" (click)="onPartager()" title="Partager">
+          📤 Partager
+        </button>
+        <button class="btn-fermer" (click)="fermerModal()" title="Fermer">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenu de prévisualisation -->
+    <div class="modal-body">
+      <!-- Chargement -->
+      <div class="chargement" *ngIf="chargement">
+        <div class="spinner"></div>
+        <p>Chargement de la prévisualisation...</p>
+      </div>
+
+      <!-- Erreur -->
+      <div class="erreur" *ngIf="erreur">
+        <div class="erreur-icon">⚠️</div>
+        <h3>Erreur de chargement</h3>
+        <p>{{ erreur }}</p>
+        <button class="btn-retry" (click)="chargerContenu()">Réessayer</button>
+      </div>
+
+      <!-- Prévisualisation Image -->
+      <div class="previsualisation-image" *ngIf="typePrevisualisation === 'image' && !chargement && !erreur">
+        <img 
+          [src]="urlSecurisee" 
+          [alt]="fichier.nom"
+          (error)="onErreurChargement()"
+          class="image-preview"
+        >
+      </div>
+
+      <!-- Prévisualisation Vidéo -->
+      <div class="previsualisation-video" *ngIf="typePrevisualisation === 'video' && !chargement && !erreur">
+        <video 
+          [src]="urlSecurisee" 
+          controls 
+          class="video-preview"
+          (error)="onErreurChargement()"
+        >
+          Votre navigateur ne supporte pas la lecture vidéo.
+        </video>
+      </div>
+
+      <!-- Prévisualisation Audio -->
+      <div class="previsualisation-audio" *ngIf="typePrevisualisation === 'audio' && !chargement && !erreur">
+        <div class="audio-container">
+          <div class="audio-icon">🎵</div>
+          <audio 
+            [src]="urlSecurisee" 
+            controls 
+            class="audio-preview"
+            (error)="onErreurChargement()"
+          >
+            Votre navigateur ne supporte pas la lecture audio.
+          </audio>
+        </div>
+      </div>
+
+      <!-- Prévisualisation PDF -->
+      <div class="previsualisation-pdf" *ngIf="typePrevisualisation === 'pdf' && !chargement && !erreur">
+        <iframe 
+          [src]="urlSecurisee" 
+          class="pdf-preview"
+          (error)="onErreurChargement()"
+        >
+          Votre navigateur ne supporte pas l'affichage des PDF.
+        </iframe>
+      </div>
+
+      <!-- Prévisualisation Texte -->
+      <div class="previsualisation-texte" *ngIf="typePrevisualisation === 'texte' && !chargement && !erreur">
+        <div class="texte-header">
+          <div class="texte-stats">
+            <span>{{ obtenirNombreDeLignes() }} lignes</span>
+            <span>• {{ obtenirNombreDeCaracteres() }} caractères</span>
+          </div>
+        </div>
+        <pre class="texte-contenu">{{ contenuTexte }}</pre>
+      </div>
+
+      <!-- Type non supporté -->
+      <div class="non-supporte" *ngIf="typePrevisualisation === 'non-supporte' && !chargement">
+        <div class="non-supporte-icon">📄</div>
+        <h3>Prévisualisation non disponible</h3>
+        <p>Ce type de fichier ne peut pas être prévisualisé dans le navigateur.</p>
+        <div class="non-supporte-actions">
+          <button class="btn-primary" (click)="onTelecharger()">
+            ⬇️ Télécharger le fichier
+          </button>
+          <button class="btn-secondary" (click)="onPartager()">
+            📤 Partager le fichier
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pied de page avec informations -->
+    <div class="modal-footer" *ngIf="!chargement && !erreur">
+      <div class="footer-info">
+        <span class="chemin">{{ fichier.chemin }}</span>
+      </div>
+      <div class="footer-actions">
+        <span class="type-previsualisation">
+          {{ typePrevisualisation === 'non-supporte' ? 'Non prévisualisable' : 'Prévisualisation ' + typePrevisualisation }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

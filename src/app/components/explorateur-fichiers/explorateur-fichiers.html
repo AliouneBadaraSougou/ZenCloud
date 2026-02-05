@@ -1,0 +1,176 @@
+<div class="explorateur-fichiers">
+  <!-- Chargement -->
+  <div class="chargement" *ngIf="chargement">
+    <div class="spinner"></div>
+    <p>Chargement en cours...</p>
+  </div>
+
+  <!-- Erreur -->
+  <div class="erreur" *ngIf="erreur">
+    <p>{{ erreur }}</p>
+  </div>
+
+  <!-- Contenu -->
+  <div class="contenu" *ngIf="!chargement && !erreur">
+    <!-- Mode Grille -->
+    <div class="grille-fichiers" *ngIf="modeAffichage === 'grille'">
+      <div 
+        *ngFor="let fichier of fichiers"
+        [class]="obtenirClasseFichier(fichier)"
+        (click)="onFichierClique(fichier)"
+        (dblclick)="onFichierDoubleClique(fichier)"
+      >
+        <div class="fichier-icon">
+          <app-icone-fichier [type]="obtenirIconeFichier(fichier)" [taille]="48"></app-icone-fichier>
+        </div>
+        <div class="fichier-info">
+          <h4 class="fichier-nom" [title]="fichier.nom">{{ fichier.nom }}</h4>
+          <p class="fichier-details">
+            <span *ngIf="fichier.taille">{{ formaterTaille(fichier.taille) }}</span>
+            <span *ngIf="!fichier.taille">{{ fichier.type }}</span>
+          </p>
+          <p class="fichier-date">{{ fichier.dateModification | date:'dd/MM/yyyy' }}</p>
+        </div>
+        
+        <!-- Menu contextuel -->
+        <div class="fichier-actions" *ngIf="!selectionMultiple">
+          <button class="btn-action" (click)="onAction('ouvrir', fichier, $event)" title="Ouvrir">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+          <button class="btn-action" (click)="onAction('renommer', fichier, $event)" title="Renommer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+          <button class="btn-action" (click)="onAction('telecharger', fichier, $event)" title="Télécharger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7,10 12,15 17,10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+          <button class="btn-action" (click)="onAction('partager', fichier, $event)" title="Partager">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </button>
+          <button class="btn-action danger" (click)="onAction('supprimer', fichier, $event)" title="Supprimer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3,6 5,6 21,6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              <line x1="10" y1="11" x2="10" y2="17"/>
+              <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Checkbox pour sélection multiple -->
+        <div class="selection-checkbox" *ngIf="selectionMultiple">
+          <input 
+            type="checkbox" 
+            [checked]="estSelectionne(fichier.id)"
+            (change)="toggleSelection(fichier.id)"
+            (click)="$event.stopPropagation()"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode Liste -->
+    <div class="liste-fichiers" *ngIf="modeAffichage === 'liste'">
+      <div class="liste-header">
+        <div class="col-selection" *ngIf="selectionMultiple"></div>
+        <div class="col-nom">Nom</div>
+        <div class="col-type">Type</div>
+        <div class="col-taille">Taille</div>
+        <div class="col-date">Date de modification</div>
+        <div class="col-actions" *ngIf="!selectionMultiple">Actions</div>
+      </div>
+      
+      <div 
+        *ngFor="let fichier of fichiers"
+        [class]="obtenirClasseFichier(fichier) + ' liste-item'"
+        (click)="onFichierClique(fichier)"
+        (dblclick)="onFichierDoubleClique(fichier)"
+      >
+        <div class="col-selection" *ngIf="selectionMultiple">
+          <input 
+            type="checkbox" 
+            [checked]="estSelectionne(fichier.id)"
+            (change)="toggleSelection(fichier.id)"
+            (click)="$event.stopPropagation()"
+          >
+        </div>
+        <div class="col-nom">
+          <span class="fichier-icon-small">
+            <app-icone-fichier [type]="obtenirIconeFichier(fichier)" [taille]="20"></app-icone-fichier>
+          </span>
+          <span class="fichier-nom-text" [title]="fichier.nom">{{ fichier.nom }}</span>
+        </div>
+        <div class="col-type">{{ fichier.type }}</div>
+        <div class="col-taille">
+          <span *ngIf="fichier.taille">{{ formaterTaille(fichier.taille) }}</span>
+          <span *ngIf="!fichier.taille">-</span>
+        </div>
+        <div class="col-date">{{ fichier.dateModification | date:'dd/MM/yyyy HH:mm' }}</div>
+        <div class="col-actions" *ngIf="!selectionMultiple">
+          <button class="btn-action" (click)="onAction('ouvrir', fichier, $event)" title="Ouvrir">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+          <button class="btn-action" (click)="onAction('renommer', fichier, $event)" title="Renommer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+          <button class="btn-action" (click)="onAction('telecharger', fichier, $event)" title="Télécharger">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7,10 12,15 17,10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+          <button class="btn-action" (click)="onAction('partager', fichier, $event)" title="Partager">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </button>
+          <button class="btn-action danger" (click)="onAction('supprimer', fichier, $event)" title="Supprimer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3,6 5,6 21,6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              <line x1="10" y1="11" x2="10" y2="17"/>
+              <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aucun fichier -->
+    <div class="aucun-fichier" *ngIf="fichiers.length === 0">
+      <div class="aucun-fichier-icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2l5 0 2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <h3>Aucun fichier</h3>
+      <p>Ce dossier est vide ou aucun fichier ne correspond aux critères</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,134 @@
+.fil-ariane {
+  background: #f8f9fa;
+  border-bottom: 1px solid #e9ecef;
+  padding: 0.75rem 1.5rem;
+}
+
+.fil-ariane-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 100%;
+}
+
+.fil-ariane-elements {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.fil-ariane-element {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.element-bouton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #495057;
+  font-size: 0.9rem;
+  text-decoration: none;
+  max-width: 200px;
+}
+
+.element-bouton:not(:disabled):hover {
+  background: #e9ecef;
+  color: #007bff;
+}
+
+.element-bouton:disabled {
+  cursor: default;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.element-icone {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.element-nom {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.separateur {
+  color: #6c757d;
+  font-size: 0.9rem;
+  margin: 0 0.25rem;
+  user-select: none;
+}
+
+.fil-ariane-element.actif .element-bouton {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.chemin-complet {
+  font-size: 0.8rem;
+  color: #6c757d;
+  background: #e9ecef;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  margin-left: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+  flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .fil-ariane {
+    padding: 0.5rem 1rem;
+  }
+  
+  .fil-ariane-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .chemin-complet {
+    margin-left: 0;
+    max-width: 100%;
+    font-size: 0.75rem;
+  }
+  
+  .element-bouton {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+    max-width: 150px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fil-ariane-elements {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.25rem;
+  }
+  
+  .fil-ariane-element {
+    flex-shrink: 0;
+  }
+  
+  .element-nom {
+    max-width: 100px;
+  }
+}

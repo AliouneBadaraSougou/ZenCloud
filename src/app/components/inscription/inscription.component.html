@@ -1,0 +1,104 @@
+<div class="container-inscription">
+  <div class="card-inscription">
+    <div class="header-inscription">
+      <h1>Créer un compte</h1>
+      <p>Rejoignez notre gestionnaire de fichiers</p>
+    </div>
+
+    <form [formGroup]="formulaireInscription" (ngSubmit)="onSubmit()" class="form-inscription">
+      
+      <!-- Nom d'utilisateur -->
+      <div class="form-group">
+        <label for="nomUtilisateur">Nom d'utilisateur</label>
+        <input 
+          type="text" 
+          id="nomUtilisateur"
+          formControlName="nomUtilisateur"
+          placeholder="Entrez votre nom d'utilisateur"
+          [class.error]="formulaireInscription.get('nomUtilisateur')?.invalid && formulaireInscription.get('nomUtilisateur')?.touched"
+        />
+        <div class="error-message" *ngIf="formulaireInscription.get('nomUtilisateur')?.invalid && formulaireInscription.get('nomUtilisateur')?.touched">
+          <span *ngIf="formulaireInscription.get('nomUtilisateur')?.errors?.['required']">Le nom d'utilisateur est requis</span>
+          <span *ngIf="formulaireInscription.get('nomUtilisateur')?.errors?.['minlength']">Le nom d'utilisateur doit contenir au moins 3 caractères</span>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input 
+          type="email" 
+          id="email"
+          formControlName="email"
+          placeholder="Entrez votre email"
+          [class.error]="formulaireInscription.get('email')?.invalid && formulaireInscription.get('email')?.touched"
+        />
+        <div class="error-message" *ngIf="formulaireInscription.get('email')?.invalid && formulaireInscription.get('email')?.touched">
+          <span *ngIf="formulaireInscription.get('email')?.errors?.['required']">L'email est requis</span>
+          <span *ngIf="formulaireInscription.get('email')?.errors?.['email']">Veuillez entrer un email valide</span>
+        </div>
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="form-group">
+        <label for="motDePasse">Mot de passe</label>
+        <input 
+          type="password" 
+          id="motDePasse"
+          formControlName="motDePasse"
+          placeholder="Entrez votre mot de passe"
+          [class.error]="formulaireInscription.get('motDePasse')?.invalid && formulaireInscription.get('motDePasse')?.touched"
+        />
+        <div class="error-message" *ngIf="formulaireInscription.get('motDePasse')?.invalid && formulaireInscription.get('motDePasse')?.touched">
+          <span *ngIf="formulaireInscription.get('motDePasse')?.errors?.['required']">Le mot de passe est requis</span>
+          <span *ngIf="formulaireInscription.get('motDePasse')?.errors?.['minlength']">Le mot de passe doit contenir au moins 6 caractères</span>
+        </div>
+      </div>
+
+      <!-- Confirmation mot de passe -->
+      <div class="form-group">
+        <label for="confirmerMotDePasse">Confirmer le mot de passe</label>
+        <input 
+          type="password" 
+          id="confirmerMotDePasse"
+          formControlName="confirmerMotDePasse"
+          placeholder="Confirmez votre mot de passe"
+          [class.error]="formulaireInscription.get('confirmerMotDePasse')?.invalid && formulaireInscription.get('confirmerMotDePasse')?.touched"
+        />
+        <div class="error-message" *ngIf="formulaireInscription.get('confirmerMotDePasse')?.invalid && formulaireInscription.get('confirmerMotDePasse')?.touched">
+          <span *ngIf="formulaireInscription.get('confirmerMotDePasse')?.errors?.['required']">La confirmation du mot de passe est requise</span>
+        </div>
+      </div>
+
+      <!-- Erreur globale -->
+      <div class="error-message global-error" *ngIf="formulaireInscription.errors?.['motsDePasseNonIdentiques'] && formulaireInscription.get('confirmerMotDePasse')?.touched">
+        Les mots de passe ne correspondent pas
+      </div>
+
+      <!-- Messages de succès/erreur -->
+      <div class="message-success" *ngIf="messageSucces">
+        {{ messageSucces }}
+      </div>
+      <div class="message-error" *ngIf="messageErreur">
+        {{ messageErreur }}
+      </div>
+
+      <!-- Bouton de soumission -->
+      <button 
+        type="submit" 
+        class="btn-inscription"
+        [disabled]="formulaireInscription.invalid || chargement"
+      >
+        <span *ngIf="!chargement">Créer mon compte</span>
+        <span *ngIf="chargement">Création en cours...</span>
+      </button>
+    </form>
+
+    <!-- Lien vers connexion -->
+    <div class="lien-connexion">
+      <p>Vous avez déjà un compte ? 
+        <a (click)="allerVersConnexion()" class="lien">Se connecter</a>
+      </p>
+    </div>
+  </div>
+</div> 

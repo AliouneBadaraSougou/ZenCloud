@@ -1,0 +1,32 @@
+<div class="modal-overlay" *ngIf="visible" (click)="onClicOverlay()">
+  <div class="modal-confirmation" [class]="obtenirClasseType()" (click)="$event.stopPropagation()">
+    <div class="confirmation-header">
+      <div class="confirmation-icon">
+        {{ obtenirIconeParType() }}
+      </div>
+      <h3 class="confirmation-titre">{{ titre }}</h3>
+    </div>
+
+    <div class="confirmation-body">
+      <p class="confirmation-message">{{ message }}</p>
+    </div>
+
+    <div class="confirmation-footer">
+      <button 
+        class="btn-annuler" 
+        (click)="onAnnuler()"
+        type="button"
+      >
+        {{ texteBoutonAnnuler }}
+      </button>
+      <button 
+        class="btn-confirmer" 
+        [class]="'btn-' + typeConfirmation"
+        (click)="onConfirmer()"
+        type="button"
+      >
+        {{ texteBoutonConfirmer }}
+      </button>
+    </div>
+  </div>
+</div>

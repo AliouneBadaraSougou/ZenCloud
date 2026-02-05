@@ -1,0 +1,347 @@
+<div class="admin-container">
+  <!-- Header Admin -->
+  <div class="admin-header">
+    <button class="btn-retour" (click)="retournerTableauBord()">
+      ← Retour au tableau de bord
+    </button>
+    <h1>🛡️ Administration</h1>
+    <div class="admin-badge">
+      <span class="badge-admin">ADMIN</span>
+    </div>
+  </div>
+
+  <!-- Navigation Onglets -->
+  <div class="admin-tabs">
+    <button 
+      class="tab-btn" 
+      [class.active]="ongletActif === 'dashboard'"
+      (click)="changerOnglet('dashboard')"
+    >
+      📊 Dashboard
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="ongletActif === 'utilisateurs'"
+      (click)="changerOnglet('utilisateurs')"
+    >
+      👥 Utilisateurs
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="ongletActif === 'fichiers'"
+      (click)="changerOnglet('fichiers')"
+    >
+      📁 Fichiers
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="ongletActif === 'securite'"
+      (click)="changerOnglet('securite')"
+    >
+      🔒 Sécurité
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="ongletActif === 'logs'"
+      (click)="changerOnglet('logs')"
+    >
+      📋 Logs
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="ongletActif === 'configuration'"
+      (click)="changerOnglet('configuration')"
+    >
+      ⚙️ Configuration
+    </button>
+  </div>
+
+  <!-- Contenu Principal -->
+  <div class="admin-content">
+    <!-- Onglet Dashboard -->
+    <div *ngIf="ongletActif === 'dashboard'" class="tab-pane">
+      <div class="dashboard-grid">
+        <!-- Statistiques Générales -->
+        <div class="stats-card">
+          <h3>📈 Statistiques Générales</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-number">{{ statistiques.totalUtilisateurs }}</span>
+              <span class="stat-label">Utilisateurs Total</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ statistiques.utilisateursActifs }}</span>
+              <span class="stat-label">Utilisateurs Actifs</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ formaterTaille(statistiques.espaceTotal) }}</span>
+              <span class="stat-label">Espace Utilisé</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ statistiques.totalFichiers }}</span>
+              <span class="stat-label">Fichiers Total</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activité Aujourd'hui -->
+        <div class="stats-card">
+          <h3>🔥 Activité Aujourd'hui</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-number">{{ statistiques.connexionsAujourdhui }}</span>
+              <span class="stat-label">Connexions</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ statistiques.uploadsAujourdhui }}</span>
+              <span class="stat-label">Uploads</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ statistiques.totalPartages }}</span>
+              <span class="stat-label">Partages</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Utilisation Stockage -->
+        <div class="stats-card storage-overview">
+          <h3>💾 Utilisation du Stockage</h3>
+          <div class="storage-bar">
+            <div class="storage-fill" 
+                 [style.width.%]="calculerPourcentageEspace(statistiques.espaceTotal, statistiques.espaceLimiteTotal)">
+            </div>
+          </div>
+          <p>{{ formaterTaille(statistiques.espaceTotal) }} / {{ formaterTaille(statistiques.espaceLimiteTotal) }} 
+             ({{ calculerPourcentageEspace(statistiques.espaceTotal, statistiques.espaceLimiteTotal) }}%)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet Utilisateurs -->
+    <div *ngIf="ongletActif === 'utilisateurs'" class="tab-pane">
+      <div class="section-header">
+        <h2>👥 Gestion des Utilisateurs</h2>
+        <div class="filters">
+          <input 
+            type="text" 
+            placeholder="Rechercher un utilisateur..." 
+            [(ngModel)]="rechercheUtilisateur"
+            class="search-input"
+          />
+          <select [(ngModel)]="filtreStatut" class="filter-select">
+            <option value="tous">Tous les statuts</option>
+            <option value="actif">Actifs</option>
+            <option value="suspendu">Suspendus</option>
+            <option value="inactif">Inactifs</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="users-table-container">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Utilisateur</th>
+              <th>Email</th>
+              <th>Stockage</th>
+              <th>Statut</th>
+              <th>Rôle</th>
+              <th>2FA</th>
+              <th>Dernière Connexion</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let utilisateur of utilisateursFiltres" [class]="'status-' + utilisateur.statut">
+              <td>
+                <div class="user-info">
+                  <div class="user-avatar">{{ utilisateur.nomUtilisateur.charAt(0).toUpperCase() }}</div>
+                  <span>{{ utilisateur.nomUtilisateur }}</span>
+                </div>
+              </td>
+              <td>{{ utilisateur.email }}</td>
+              <td>
+                <div class="storage-cell">
+                  <span>{{ formaterTaille(utilisateur.espaceUtilise) }} / {{ formaterTaille(utilisateur.espaceLimite) }}</span>
+                  <div class="mini-progress">
+                    <div class="mini-fill" [style.width.%]="calculerPourcentageEspace(utilisateur.espaceUtilise, utilisateur.espaceLimite)"></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <select [(ngModel)]="utilisateur.statut" (change)="modifierUtilisateur(utilisateur)" class="status-select">
+                  <option value="actif">Actif</option>
+                  <option value="suspendu">Suspendu</option>
+                  <option value="inactif">Inactif</option>
+                </select>
+              </td>
+              <td>
+                <select [(ngModel)]="utilisateur.role" (change)="modifierUtilisateur(utilisateur)" class="role-select">
+                  <option value="utilisateur">Utilisateur</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </td>
+              <td>
+                <span class="badge" [class]="utilisateur.authentification2FA ? 'badge-success' : 'badge-warning'">
+                  {{ utilisateur.authentification2FA ? '✓ Activé' : '✗ Désactivé' }}
+                </span>
+              </td>
+              <td>{{ utilisateur.dernierAcces | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action btn-reset" (click)="reinitialiserMotDePasse(utilisateur.id)" title="Réinitialiser mot de passe">
+                    🔑
+                  </button>
+                  <button class="btn-action btn-delete" (click)="supprimerUtilisateur(utilisateur.id)" title="Supprimer utilisateur">
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Onglet Logs de Sécurité -->
+    <div *ngIf="ongletActif === 'logs'" class="tab-pane">
+      <div class="section-header">
+        <h2>📋 Logs de Sécurité</h2>
+        <div class="filters">
+          <select [(ngModel)]="filtreLogs" class="filter-select">
+            <option value="tous">Tous les niveaux</option>
+            <option value="info">Info</option>
+            <option value="warning">Warning</option>
+            <option value="error">Erreur</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="logs-container">
+        <div *ngFor="let log of logsFiltres" class="log-entry" [class]="obtenirClasseLog(log.niveau)">
+          <div class="log-header">
+            <span class="log-timestamp">{{ log.timestamp | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+            <span class="log-type">{{ log.type }}</span>
+            <span class="log-level" [class]="'level-' + log.niveau">{{ log.niveau.toUpperCase() }}</span>
+          </div>
+          <div class="log-content">
+            <div class="log-user">
+              <strong>{{ log.nomUtilisateur }}</strong> ({{ log.utilisateurId }})
+            </div>
+            <div class="log-details">{{ log.details }}</div>
+            <div class="log-meta">
+              <span>IP: {{ log.adresseIP }}</span>
+              <span>User-Agent: {{ log.userAgent }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet Configuration -->
+    <div *ngIf="ongletActif === 'configuration'" class="tab-pane">
+      <div class="section-header">
+        <h2>⚙️ Configuration Système</h2>
+      </div>
+
+      <form [formGroup]="formulaireConfiguration" (ngSubmit)="sauvegarderConfiguration()" class="config-form">
+        <div class="config-section">
+          <h3>📁 Paramètres des Fichiers</h3>
+          <div class="form-group">
+            <label for="tailleFichierMax">Taille maximale par fichier (MB)</label>
+            <input 
+              type="number" 
+              id="tailleFichierMax"
+              formControlName="tailleFichierMax"
+              min="1"
+              max="1000"
+            />
+          </div>
+          <div class="form-group">
+            <label for="quotaDefaut">Quota par défaut (MB)</label>
+            <input 
+              type="number" 
+              id="quotaDefaut"
+              formControlName="quotaDefaut"
+              min="1"
+            />
+          </div>
+        </div>
+
+        <div class="config-section">
+          <h3>🔐 Sécurité</h3>
+          <div class="form-group">
+            <label for="dureeSessionMax">Durée maximale de session (heures)</label>
+            <input 
+              type="number" 
+              id="dureeSessionMax"
+              formControlName="dureeSessionMax"
+              min="1"
+              max="168"
+            />
+          </div>
+          <div class="form-group">
+            <label for="tentativesConnexionMax">Tentatives de connexion maximales</label>
+            <input 
+              type="number" 
+              id="tentativesConnexionMax"
+              formControlName="tentativesConnexionMax"
+              min="1"
+              max="10"
+            />
+          </div>
+        </div>
+
+        <div class="config-section">
+          <h3>🎛️ Fonctionnalités</h3>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="activerInscriptions">
+              <span class="checkbox-custom"></span>
+              Permettre les nouvelles inscriptions
+            </label>
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="activerPartagePublic">
+              <span class="checkbox-custom"></span>
+              Autoriser le partage public
+            </label>
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="activerNotificationsEmail">
+              <span class="checkbox-custom"></span>
+              Activer les notifications par email
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button 
+            type="submit" 
+            class="btn-primary"
+            [disabled]="formulaireConfiguration.invalid || chargement"
+          >
+            <span *ngIf="!chargement">💾 Sauvegarder la Configuration</span>
+            <span *ngIf="chargement">Sauvegarde en cours...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Messages de succès/erreur -->
+  <div class="message-success" *ngIf="messageSucces">
+    ✅ {{ messageSucces }}
+  </div>
+  <div class="message-error" *ngIf="messageErreur">
+    ❌ {{ messageErreur }}
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div class="loading-overlay" *ngIf="chargement">
+    <div class="loading-spinner"></div>
+    <p>Chargement des données d'administration...</p>
+  </div>
+</div>

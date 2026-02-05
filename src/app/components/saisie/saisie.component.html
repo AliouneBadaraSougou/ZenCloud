@@ -1,0 +1,50 @@
+<div class="modal-overlay" *ngIf="visible" (click)="onClicOverlay()">
+  <div class="modal-saisie" (click)="$event.stopPropagation()">
+    <div class="saisie-header">
+      <h3 class="saisie-titre">{{ titre }}</h3>
+    </div>
+
+    <div class="saisie-body">
+      <p class="saisie-message" *ngIf="message">{{ message }}</p>
+      
+      <div class="form-group">
+        <input
+          #champSaisie
+          [(ngModel)]="valeurSaisie"
+          [type]="obtenirTypeInput()"
+          [placeholder]="placeholder"
+          [class]="'form-control' + (erreur ? ' erreur' : '')"
+          (keydown)="onKeyDown($event)"
+          (input)="onSaisieChange()"
+          [maxlength]="longueurMax"
+        >
+        
+        <div class="message-erreur" *ngIf="erreur">
+          {{ erreur }}
+        </div>
+        
+        <div class="compteur-caracteres" *ngIf="longueurMax > 0">
+          {{ valeurSaisie.length }} / {{ longueurMax }}
+        </div>
+      </div>
+    </div>
+
+    <div class="saisie-footer">
+      <button 
+        class="btn-annuler" 
+        (click)="onAnnuler()"
+        type="button"
+      >
+        {{ texteBoutonAnnuler }}
+      </button>
+      <button 
+        class="btn-valider" 
+        [disabled]="!estValide()"
+        (click)="onValider()"
+        type="button"
+      >
+        {{ texteBoutonValider }}
+      </button>
+    </div>
+  </div>
+</div>

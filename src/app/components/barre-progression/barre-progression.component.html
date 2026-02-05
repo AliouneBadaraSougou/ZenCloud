@@ -1,0 +1,19 @@
+<div class="barre-progression-container" [class]="obtenirClasseTaille()">
+  <div class="barre-progression-wrapper">
+    <div class="barre-progression-fond">
+      <div 
+        class="barre-progression-remplissage"
+        [class]="obtenirClasseCouleur() + (anime ? ' anime' : '')"
+        [style.width.%]="pourcentage"
+      ></div>
+    </div>
+    
+    <div class="barre-progression-texte" *ngIf="obtenirTexteAffichage()">
+      {{ obtenirTexteAffichage() }}
+    </div>
+  </div>
+  
+  <div class="barre-progression-indicateur" *ngIf="estTerminee">
+    ✓
+  </div>
+</div>

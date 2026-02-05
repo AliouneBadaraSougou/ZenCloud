@@ -1,0 +1,26 @@
+<div class="chargement-container" *ngIf="visible" [class.overlay]="overlay">
+  <div class="chargement-content" [class]="obtenirClasseTaille() + ' ' + obtenirClasseType()">
+    <!-- Spinner -->
+    <div class="spinner" *ngIf="type === 'spinner'">
+      <div class="spinner-circle"></div>
+    </div>
+
+    <!-- Dots -->
+    <div class="dots" *ngIf="type === 'dots'">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+
+    <!-- Bars -->
+    <div class="bars" *ngIf="type === 'bars'">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+
+    <p class="chargement-message" *ngIf="message">{{ message }}</p>
+  </div>
+</div>

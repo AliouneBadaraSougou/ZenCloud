@@ -1,0 +1,98 @@
+<div class="mot-de-passe-oublie-container">
+  <div class="mot-de-passe-oublie-card">
+    
+    <!-- Header -->
+    <div class="header">
+      <button class="btn-retour" (click)="retournerConnexion()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Retour à la connexion
+      </button>
+      
+      <div class="logo-section">
+        <img src="/ZenoCloud-logo.png" alt="ZenoCloud" class="logo">
+        <h1>Récupération de mot de passe</h1>
+        <p>Entrez votre adresse email pour recevoir un lien de réinitialisation</p>
+      </div>
+    </div>
+
+    <!-- Formulaire d'email -->
+    <div class="form-section" *ngIf="!emailEnvoye">
+      <form [formGroup]="formulaireEmail" (ngSubmit)="onSubmit()" class="email-form">
+        
+        <div class="form-group">
+          <label for="email">Adresse email</label>
+          <input 
+            type="email" 
+            id="email" 
+            formControlName="email"
+            placeholder="votre@email.com"
+            [class.error]="formulaireEmail.get('email')?.invalid && formulaireEmail.get('email')?.touched"
+          >
+          <div class="error-message" *ngIf="formulaireEmail.get('email')?.invalid && formulaireEmail.get('email')?.touched">
+            <span *ngIf="formulaireEmail.get('email')?.errors?.['required']">L'email est requis</span>
+            <span *ngIf="formulaireEmail.get('email')?.errors?.['email']">Veuillez entrer un email valide</span>
+          </div>
+        </div>
+
+        <button 
+          type="submit" 
+          class="btn-envoyer"
+          [disabled]="formulaireEmail.invalid || chargement"
+        >
+          <span *ngIf="!chargement">Envoyer le lien</span>
+          <span *ngIf="chargement">Envoi en cours...</span>
+          <svg *ngIf="!chargement" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+          </svg>
+          <div *ngIf="chargement" class="spinner"></div>
+        </button>
+
+        <div class="error-message" *ngIf="messageErreur">
+          {{ messageErreur }}
+        </div>
+      </form>
+    </div>
+
+    <!-- Confirmation d'envoi -->
+    <div class="confirmation-section" *ngIf="emailEnvoye">
+      <div class="success-icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22,4 12,14.01 9,11.01"/>
+        </svg>
+      </div>
+      
+      <h2>Email envoyé !</h2>
+      <p class="confirmation-message">{{ messageSucces }}</p>
+      
+      <div class="instructions">
+        <h3>Instructions :</h3>
+        <ol>
+          <li>Vérifiez votre boîte de réception</li>
+          <li>Cliquez sur le lien de réinitialisation</li>
+          <li>Créez votre nouveau mot de passe</li>
+        </ol>
+      </div>
+      
+      <div class="confirmation-actions">
+        <button class="btn-renvoyer" (click)="renvoyerEmail()">
+          Renvoyer l'email
+        </button>
+        <button class="btn-retour-connexion" (click)="retournerConnexion()">
+          Retour à la connexion
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Vous n'avez pas reçu l'email ? Vérifiez vos spams ou</p>
+      <button class="btn-contact" (click)="retournerAccueil()">
+        contactez le support
+      </button>
+    </div>
+
+  </div>
+</div>

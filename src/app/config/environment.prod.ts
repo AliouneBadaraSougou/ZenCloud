@@ -6,3 +6,6 @@ export const environment = {
   enableDevButtons: false, // Désactivé en production
   defaultUserRole: 'utilisateur' as const // Utilisateur normal par défaut en production
 };
+
+
+

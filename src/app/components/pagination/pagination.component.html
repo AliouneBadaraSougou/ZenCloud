@@ -1,0 +1,93 @@
+<div class="pagination-container" *ngIf="totalPages > 1">
+  
+  <!-- Informations sur les éléments -->
+  <div class="pagination-info" *ngIf="showItemsInfo">
+    <span class="items-info">{{ obtenirInfoItems() }}</span>
+  </div>
+
+  <!-- Contrôles de pagination -->
+  <div class="pagination-controls">
+    
+    <!-- Première page -->
+    <button 
+      *ngIf="showFirstLast && !estPremierePage()"
+      class="pagination-btn first-page"
+      (click)="premierePage()"
+      title="Première page"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="11,17 6,12 11,7"/>
+        <polyline points="18,17 13,12 18,7"/>
+      </svg>
+    </button>
+
+    <!-- Page précédente -->
+    <button 
+      *ngIf="showPreviousNext"
+      class="pagination-btn prev-page"
+      [disabled]="estPremierePage()"
+      (click)="pagePrecedente()"
+      title="Page précédente"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15,18 9,12 15,6"/>
+      </svg>
+    </button>
+
+    <!-- Pages numérotées -->
+    <div class="page-numbers">
+      <button 
+        *ngFor="let page of visiblePages"
+        class="pagination-btn page-number"
+        [class.active]="estPageActive(page)"
+        (click)="allerAPage(page)"
+        [title]="'Page ' + page"
+      >
+        {{ page }}
+      </button>
+    </div>
+
+    <!-- Page suivante -->
+    <button 
+      *ngIf="showPreviousNext"
+      class="pagination-btn next-page"
+      [disabled]="estDernierePage()"
+      (click)="pageSuivante()"
+      title="Page suivante"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9,18 15,12 9,6"/>
+      </svg>
+    </button>
+
+    <!-- Dernière page -->
+    <button 
+      *ngIf="showFirstLast && !estDernierePage()"
+      class="pagination-btn last-page"
+      (click)="dernierePage()"
+      title="Dernière page"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="13,17 18,12 13,7"/>
+        <polyline points="6,17 11,12 6,7"/>
+      </svg>
+    </button>
+
+  </div>
+
+  <!-- Sélecteur d'éléments par page -->
+  <div class="items-per-page">
+    <label for="itemsPerPage">Éléments par page :</label>
+    <select 
+      id="itemsPerPage"
+      [value]="itemsPerPage"
+      (change)="onItemsPerPageChange($event)"
+      class="items-select"
+    >
+      <option *ngFor="let option of obtenirOptionsItemsParPage()" [value]="option">
+        {{ option }}
+      </option>
+    </select>
+  </div>
+
+</div>

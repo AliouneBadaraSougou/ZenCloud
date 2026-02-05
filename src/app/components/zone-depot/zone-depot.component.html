@@ -1,0 +1,46 @@
+<div 
+  class="zone-depot"
+  [class.survol]="survol"
+  [class.glissement]="glissement"
+  [class.desactive]="desactive"
+  (click)="!desactive && inputFichier.click()"
+>
+  <div class="zone-depot-contenu">
+    <div class="zone-depot-icone">
+      <span *ngIf="!glissement">📁</span>
+      <span *ngIf="glissement">⬇️</span>
+    </div>
+    
+    <div class="zone-depot-texte">
+      <p class="texte-principal">{{ obtenirTexteAffichage() }}</p>
+      
+      <div class="zone-depot-details" *ngIf="!textePersonnalise">
+        <div class="detail-item" *ngIf="accepterTypes.length > 0">
+          <strong>Types acceptés:</strong> {{ accepterTypes.join(', ') }}
+        </div>
+        <div class="detail-item">
+          <strong>Taille max:</strong> {{ formaterTailleMax() }}
+        </div>
+        <div class="detail-item" *ngIf="multiple">
+          <strong>Fichiers multiples:</strong> Autorisés
+        </div>
+      </div>
+    </div>
+    
+    <div class="zone-depot-action" *ngIf="!glissement">
+      <button type="button" class="btn-selectionner" [disabled]="desactive">
+        Sélectionner {{ multiple ? 'des fichiers' : 'un fichier' }}
+      </button>
+    </div>
+  </div>
+
+  <input
+    #inputFichier
+    type="file"
+    class="input-fichier-cache"
+    [accept]="obtenirAttributAccept()"
+    [multiple]="multiple"
+    [disabled]="desactive"
+    (change)="onSelectionFichier($event)"
+  >
+</div>

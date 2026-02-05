@@ -1,0 +1,153 @@
+<div class="recherche-container">
+  <div class="recherche-header">
+    <button class="btn-retour" (click)="retournerTableauBord()">
+      ← Retour au tableau de bord
+    </button>
+    <h1>Rechercher des fichiers</h1>
+  </div>
+
+  <div class="recherche-content" [formGroup]="formulaireRecherche">
+    <!-- Barre de recherche -->
+    <div class="search-bar">
+      <div class="search-input-container">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          placeholder="Rechercher par nom, type ou extension..."
+          formControlName="termeRecherche"
+          class="search-input"
+        />
+        <button 
+          class="btn-effacer" 
+          (click)="effacerRecherche()"
+          *ngIf="formulaireRecherche.get('termeRecherche')?.value"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filtres-container">
+      <h3>Filtres</h3>
+      <div class="filtres-grid">
+        <div class="filtre-group">
+          <label for="typeFichier">Type</label>
+          <select id="typeFichier" formControlName="typeFichier" (change)="appliquerFiltres()">
+            <option value="tous">Tous les types</option>
+            <option value="fichier">Fichiers seulement</option>
+            <option value="dossier">Dossiers seulement</option>
+            <option value="image">Images</option>
+            <option value="video">Vidéos</option>
+            <option value="audio">Audio</option>
+            <option value="document">Documents</option>
+          </select>
+        </div>
+
+        <div class="filtre-group">
+          <label for="tailleFichier">Taille</label>
+          <select id="tailleFichier" formControlName="tailleFichier" (change)="appliquerFiltres()">
+            <option value="tous">Toutes les tailles</option>
+            <option value="petit">Moins de 1 MB</option>
+            <option value="moyen">1 MB - 10 MB</option>
+            <option value="grand">Plus de 10 MB</option>
+          </select>
+        </div>
+
+        <div class="filtre-group">
+          <label for="dateModification">Date</label>
+          <select id="dateModification" formControlName="dateModification" (change)="appliquerFiltres()">
+            <option value="tous">Toutes les dates</option>
+            <option value="aujourdhui">Aujourd'hui</option>
+            <option value="semaine">Cette semaine</option>
+            <option value="mois">Ce mois</option>
+            <option value="annee">Cette année</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Résultats -->
+    <div class="resultats-container">
+      <div class="resultats-header">
+        <h3>
+          <span *ngIf="!rechercheEffectuee">Recherchez pour commencer</span>
+          <span *ngIf="rechercheEffectuee && !chargement">
+            {{ resultats.length }} résultat(s) trouvé(s)
+          </span>
+          <span *ngIf="chargement">Recherche en cours...</span>
+        </h3>
+      </div>
+
+      <!-- Chargement -->
+      <div class="chargement" *ngIf="chargement">
+        <div class="spinner"></div>
+        <p>Recherche en cours...</p>
+      </div>
+
+      <!-- Résultats -->
+      <div class="resultats-liste" *ngIf="!chargement && rechercheEffectuee">
+        <div class="resultat-item" *ngFor="let fichier of resultats">
+          <div class="resultat-info">
+            <div class="resultat-icon">
+              {{ obtenirIconeFichier(fichier) }}
+            </div>
+            <div class="resultat-details">
+              <h4>{{ fichier.nom }}</h4>
+              <p>
+                <span class="resultat-type">{{ fichier.type }}</span>
+                <span *ngIf="fichier.taille">• {{ formaterTaille(fichier.taille) }}</span>
+                <span>• {{ fichier.dateModification | date:'dd/MM/yyyy HH:mm' }}</span>
+              </p>
+              <p class="resultat-chemin">{{ fichier.chemin }}</p>
+            </div>
+          </div>
+          
+          <div class="resultat-actions">
+            <button class="btn-action" (click)="ouvrirFichier(fichier)" title="Ouvrir">
+              👁️
+            </button>
+            <button class="btn-action" (click)="telechargerFichier(fichier)" title="Télécharger">
+              ⬇️
+            </button>
+            <button class="btn-action" (click)="partagerFichier(fichier)" title="Partager">
+              📤
+            </button>
+          </div>
+        </div>
+
+        <!-- Aucun résultat -->
+        <div class="aucun-resultat" *ngIf="resultats.length === 0 && rechercheEffectuee">
+          <div class="aucun-resultat-icon">🔍</div>
+          <h4>Aucun résultat trouvé</h4>
+          <p>Essayez avec d'autres termes de recherche ou modifiez vos filtres</p>
+        </div>
+      </div>
+
+      <!-- Message d'erreur -->
+      <div class="message-error" *ngIf="messageErreur">
+        {{ messageErreur }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Conseils -->
+  <div class="conseils">
+    <h3>💡 Conseils de recherche</h3>
+    <ul>
+      <li>Utilisez des mots-clés simples pour de meilleurs résultats</li>
+      <li>La recherche est sensible à la casse</li>
+      <li>Vous pouvez rechercher par nom, type ou extension</li>
+      <li>Utilisez les filtres pour affiner vos résultats</li>
+    </ul>
+  </div>
+
+  <!-- Modal de partage -->
+  <app-partage
+    *ngIf="fichierAPartager"
+    [fichier]="fichierAPartager"
+    [visible]="modalPartageVisible"
+    (fermer)="fermerModalPartage()"
+    (partageCreee)="onPartageCreee()"
+  ></app-partage>
+</div> 

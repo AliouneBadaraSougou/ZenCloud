@@ -1,0 +1,56 @@
+<div class="admin-login-container">
+  <div class="admin-login-card">
+    <div class="admin-login-header">
+      <h1>Connexion Administrateur</h1>
+      <p>Accédez à l'interface d'administration de ZenoCloud</p>
+    </div>
+    
+    <div class="admin-login-form">
+      <div class="form-group">
+        <label for="email">Email administrateur</label>
+        <input 
+          type="email" 
+          id="email" 
+          placeholder="admin@zenocloud.com"
+          disabled
+        >
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input 
+          type="password" 
+          id="password" 
+          placeholder="••••••••"
+          disabled
+        >
+      </div>
+      
+      <button class="btn-login" disabled>
+        <span>Se connecter</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+      
+      <div class="development-notice">
+        <p><strong>Pour le développement :</strong></p>
+        <button class="btn-dev-admin" (click)="allerVersAdmin()">
+          <span>Allez directement sur /admin</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    
+    <div class="admin-login-footer">
+      <p>Interface d'administration sécurisée</p>
+      <div class="security-badges">
+        <span class="badge">🔒 SSL</span>
+        <span class="badge">🛡️ 2FA</span>
+        <span class="badge">🔐 AES-256</span>
+      </div>
+    </div>
+  </div>
+</div>

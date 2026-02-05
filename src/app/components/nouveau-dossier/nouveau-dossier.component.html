@@ -1,0 +1,75 @@
+<div class="nouveau-dossier-container">
+  <div class="nouveau-dossier-header">
+    <button class="btn-retour" (click)="retournerTableauBord()">
+      ← Retour au tableau de bord
+    </button>
+    <h1>Créer un nouveau dossier</h1>
+  </div>
+
+  <div class="nouveau-dossier-content">
+    <div class="form-card">
+      <div class="form-header">
+        <div class="icon-dossier">📁</div>
+        <h2>Informations du dossier</h2>
+        <p>Donnez un nom à votre nouveau dossier</p>
+      </div>
+
+      <form [formGroup]="formulaireDossier" (ngSubmit)="creerDossier()" class="form-dossier">
+        <div class="form-group">
+          <label for="nomDossier">Nom du dossier</label>
+          <input 
+            type="text" 
+            id="nomDossier"
+            formControlName="nomDossier"
+            placeholder="Ex: Documents, Images, Projets..."
+            [class.error]="formulaireDossier.get('nomDossier')?.invalid && formulaireDossier.get('nomDossier')?.touched"
+            autofocus
+          />
+          <div class="error-message" *ngIf="formulaireDossier.get('nomDossier')?.invalid && formulaireDossier.get('nomDossier')?.touched">
+            <span *ngIf="formulaireDossier.get('nomDossier')?.errors?.['required']">Le nom du dossier est requis</span>
+            <span *ngIf="formulaireDossier.get('nomDossier')?.errors?.['minlength']">Le nom doit contenir au moins 1 caractère</span>
+            <span *ngIf="formulaireDossier.get('nomDossier')?.errors?.['maxlength']">Le nom ne peut pas dépasser 100 caractères</span>
+          </div>
+        </div>
+
+        <!-- Messages de succès/erreur -->
+        <div class="message-success" *ngIf="messageSucces">
+          {{ messageSucces }}
+        </div>
+        <div class="message-error" *ngIf="messageErreur">
+          {{ messageErreur }}
+        </div>
+
+        <div class="form-actions">
+          <button 
+            type="button" 
+            class="btn-annuler"
+            (click)="retournerTableauBord()"
+            [disabled]="chargement"
+          >
+            Annuler
+          </button>
+          <button 
+            type="submit" 
+            class="btn-creer"
+            [disabled]="formulaireDossier.invalid || chargement"
+          >
+            <span *ngIf="!chargement">Créer le dossier</span>
+            <span *ngIf="chargement">Création en cours...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Conseils -->
+    <div class="conseils">
+      <h3>💡 Conseils pour nommer votre dossier</h3>
+      <ul>
+        <li>Utilisez des noms descriptifs et clairs</li>
+        <li>Évitez les caractères spéciaux (/, \, *, ?, etc.)</li>
+        <li>Privilégiez les noms courts mais informatifs</li>
+        <li>Vous pourrez renommer le dossier plus tard</li>
+      </ul>
+    </div>
+  </div>
+</div> 

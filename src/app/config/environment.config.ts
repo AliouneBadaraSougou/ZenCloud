@@ -14,3 +14,4 @@ export const environment: EnvironmentConfig = {
   enableDevButtons: true, // Désactiver pour la production
   defaultUserRole: 'admin' // 'admin' pour le développement, 'utilisateur' pour la production
 };
+

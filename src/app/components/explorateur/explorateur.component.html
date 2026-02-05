@@ -1,0 +1,218 @@
+<div class="explorateur-container">
+  <!-- En-tête avec navigation -->
+  <header class="explorateur-header">
+    <div class="header-left">
+      <button class="btn-retour" (click)="retournerTableauBord()">
+        ← Retour au tableau de bord
+      </button>
+      <h1>Explorateur de fichiers</h1>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn-action" (click)="toggleSelectionMultiple()" [class.active]="selectionMultiple">
+        {{ selectionMultiple ? 'Annuler sélection' : 'Sélection multiple' }}
+      </button>
+      <button class="btn-action" (click)="changerModeAffichage('grille')" [class.active]="modeAffichage === 'grille'">
+        📊 Grille
+      </button>
+      <button class="btn-action" (click)="changerModeAffichage('liste')" [class.active]="modeAffichage === 'liste'">
+        📋 Liste
+      </button>
+    </div>
+  </header>
+
+  <!-- Fil d'Ariane -->
+  <nav class="fil-ariane">
+    <div class="breadcrumb">
+      <span 
+        class="breadcrumb-item" 
+        *ngFor="let element of filAriane; let last = last"
+        (click)="naviguerFilAriane(element)"
+        [class.active]="last"
+      >
+        {{ element.nom }}
+        <span *ngIf="!last" class="separator">/</span>
+      </span>
+    </div>
+  </nav>
+
+  <!-- Barre d'outils -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="chemin-actuel">{{ cheminActuel }}</span>
+    </div>
+    
+    <div class="toolbar-right">
+      <div class="tri-controls">
+        <span>Trier par :</span>
+        <button 
+          class="btn-tri" 
+          (click)="changerTri('nom')" 
+          [class.active]="triActuel === 'nom'"
+        >
+          Nom {{ triActuel === 'nom' ? (ordreTri === 'asc' ? '↑' : '↓') : '' }}
+        </button>
+        <button 
+          class="btn-tri" 
+          (click)="changerTri('date')" 
+          [class.active]="triActuel === 'date'"
+        >
+          Date {{ triActuel === 'date' ? (ordreTri === 'asc' ? '↑' : '↓') : '' }}
+        </button>
+        <button 
+          class="btn-tri" 
+          (click)="changerTri('taille')" 
+          [class.active]="triActuel === 'taille'"
+        >
+          Taille {{ triActuel === 'taille' ? (ordreTri === 'asc' ? '↑' : '↓') : '' }}
+        </button>
+        <button 
+          class="btn-tri" 
+          (click)="changerTri('type')" 
+          [class.active]="triActuel === 'type'"
+        >
+          Type {{ triActuel === 'type' ? (ordreTri === 'asc' ? '↑' : '↓') : '' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <main class="explorateur-content">
+    <!-- Chargement -->
+    <div class="chargement" *ngIf="chargement">
+      <div class="spinner"></div>
+      <p>Chargement en cours...</p>
+    </div>
+
+    <!-- Erreur -->
+    <div class="erreur" *ngIf="erreur">
+      <p>{{ erreur }}</p>
+      <button class="btn-reessayer" (click)="chargerContenu()">Réessayer</button>
+    </div>
+
+    <!-- Contenu -->
+    <div class="contenu" *ngIf="!chargement && !erreur">
+      <!-- Mode Grille -->
+      <div class="grille-fichiers" *ngIf="modeAffichage === 'grille'">
+        <div 
+          class="fichier-card" 
+          *ngFor="let fichier of fichiers"
+          [class.selectionne]="estSelectionne(fichier.id)"
+          (click)="selectionMultiple ? toggleSelectionFichier(fichier.id) : naviguerVers(fichier)"
+          (dblclick)="naviguerVers(fichier)"
+        >
+          <div class="fichier-icon">
+            {{ obtenirIconeFichier(fichier) }}
+          </div>
+          <div class="fichier-info">
+            <h4 class="fichier-nom">{{ fichier.nom }}</h4>
+            <p class="fichier-details">
+              <span *ngIf="fichier.taille">{{ formaterTaille(fichier.taille) }}</span>
+              <span *ngIf="!fichier.taille">{{ fichier.type }}</span>
+            </p>
+            <p class="fichier-date">{{ fichier.dateModification | date:'dd/MM/yyyy' }}</p>
+          </div>
+          
+          <!-- Menu contextuel -->
+          <div class="fichier-actions" *ngIf="!selectionMultiple">
+            <button class="btn-action" (click)="ouvrirFichier(fichier)" title="Ouvrir">
+              👁️
+            </button>
+            <button class="btn-action" (click)="renommerElement(fichier)" title="Renommer">
+              ✏️
+            </button>
+            <button class="btn-action" (click)="telechargerFichier(fichier)" title="Télécharger">
+              ⬇️
+            </button>
+            <button class="btn-action" (click)="partagerFichier(fichier)" title="Partager">
+              📤
+            </button>
+            <button class="btn-action danger" (click)="supprimerElement(fichier)" title="Supprimer">
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Liste -->
+      <div class="liste-fichiers" *ngIf="modeAffichage === 'liste'">
+        <div class="liste-header">
+          <div class="col-nom">Nom</div>
+          <div class="col-type">Type</div>
+          <div class="col-taille">Taille</div>
+          <div class="col-date">Date de modification</div>
+          <div class="col-actions">Actions</div>
+        </div>
+        
+        <div 
+          class="liste-item" 
+          *ngFor="let fichier of fichiers"
+          [class.selectionne]="estSelectionne(fichier.id)"
+          (click)="selectionMultiple ? toggleSelectionFichier(fichier.id) : naviguerVers(fichier)"
+          (dblclick)="naviguerVers(fichier)"
+        >
+          <div class="col-nom">
+            <span class="fichier-icon-small">{{ obtenirIconeFichier(fichier) }}</span>
+            {{ fichier.nom }}
+          </div>
+          <div class="col-type">{{ fichier.type }}</div>
+          <div class="col-taille">
+            <span *ngIf="fichier.taille">{{ formaterTaille(fichier.taille) }}</span>
+            <span *ngIf="!fichier.taille">-</span>
+          </div>
+          <div class="col-date">{{ fichier.dateModification | date:'dd/MM/yyyy HH:mm' }}</div>
+          <div class="col-actions" *ngIf="!selectionMultiple">
+            <button class="btn-action" (click)="ouvrirFichier(fichier)" title="Ouvrir">👁️</button>
+            <button class="btn-action" (click)="renommerElement(fichier)" title="Renommer">✏️</button>
+            <button class="btn-action" (click)="telechargerFichier(fichier)" title="Télécharger">⬇️</button>
+            <button class="btn-action" (click)="partagerFichier(fichier)" title="Partager">📤</button>
+            <button class="btn-action danger" (click)="supprimerElement(fichier)" title="Supprimer">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aucun fichier -->
+      <div class="aucun-fichier" *ngIf="fichiers.length === 0">
+        <div class="aucun-fichier-icon">📁</div>
+        <h3>Ce dossier est vide</h3>
+        <p>Ajoutez des fichiers ou créez des dossiers pour commencer</p>
+        <button class="btn-ajouter" (click)="retournerTableauBord()">
+          Retourner au tableau de bord
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Barre de statut -->
+  <footer class="status-bar">
+    <div class="status-left">
+      <span>{{ fichiers.length }} élément(s)</span>
+      <span *ngIf="fichiersSelectionnes.length > 0">
+        • {{ fichiersSelectionnes.length }} sélectionné(s)
+      </span>
+    </div>
+    <div class="status-right">
+      <span>Mode {{ modeAffichage === 'grille' ? 'grille' : 'liste' }}</span>
+    </div>
+  </footer>
+
+  <!-- Modal de partage -->
+  <app-partage
+    *ngIf="fichierAPartager"
+    [fichier]="fichierAPartager"
+    [visible]="modalPartageVisible"
+    (fermer)="fermerModalPartage()"
+    (partageCreee)="onPartageCreee()"
+  ></app-partage>
+
+  <!-- Modal de prévisualisation -->
+  <app-previsualisation
+    *ngIf="fichierAPrevisualiser"
+    [fichier]="fichierAPrevisualiser"
+    [visible]="modalPrevisualisationVisible"
+    (fermer)="fermerModalPrevisualisation()"
+    (telecharger)="onTelechargerDepuisPrevisualisation($event)"
+    (partager)="onPartagerDepuisPrevisualisation($event)"
+  ></app-previsualisation>
+</div> 
